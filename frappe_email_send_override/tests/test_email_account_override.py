@@ -8,9 +8,9 @@ import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.model.base_document import _get_extended_class
 
-from frappe_email_send_override.overrides.email_account import EmailAccountOverride
+from frappe_email_send_override.overrides.email_account import OutgoingCredentialsMixin
 
-HOOK = "frappe_email_send_override.overrides.email_account.EmailAccountOverride"
+HOOK = "frappe_email_send_override.overrides.email_account.OutgoingCredentialsMixin"
 
 
 class TestEmailAccountExtension(unittest.TestCase):
@@ -20,7 +20,7 @@ class TestEmailAccountExtension(unittest.TestCase):
         self.assertFalse(hasattr(hooks, "override_doctype_class"))
 
     def test_is_a_mixin(self):
-        self.assertFalse(issubclass(EmailAccountOverride, EmailAccount))
+        self.assertFalse(issubclass(OutgoingCredentialsMixin, EmailAccount))
 
     def _extend(self, base):
         """Build the class Frappe would build with this app's extension registered."""
@@ -34,14 +34,14 @@ class TestEmailAccountExtension(unittest.TestCase):
         with (
             patch("frappe.get_hooks", get_hooks),
             # get_attr refuses apps not installed on the test site; load the class directly.
-            patch("frappe.get_attr", lambda path: EmailAccountOverride if path == HOOK else None),
+            patch("frappe.get_attr", lambda path: OutgoingCredentialsMixin if path == HOOK else None),
         ):
             return _get_extended_class(base, "Email Account")
 
     def test_stacks_on_plain_email_account(self):
         cls = self._extend(EmailAccount)
-        self.assertEqual(cls.__mro__[1:3], (EmailAccountOverride, EmailAccount))
-        self.assertIs(cls.sendmail_config, EmailAccountOverride.sendmail_config)
+        self.assertEqual(cls.__mro__[1:3], (OutgoingCredentialsMixin, EmailAccount))
+        self.assertIs(cls.sendmail_config, OutgoingCredentialsMixin.sendmail_config)
 
     def test_stacks_on_helpdesk_class_and_keeps_its_threading(self):
         try:
@@ -54,7 +54,7 @@ class TestEmailAccountExtension(unittest.TestCase):
         # Inbound mail (and its References threading) still comes from Helpdesk;
         # outgoing SMTP config comes from this app.
         self.assertIs(cls.get_inbound_mails, CustomEmailAccount.get_inbound_mails)
-        self.assertIs(cls.sendmail_config, EmailAccountOverride.sendmail_config)
+        self.assertIs(cls.sendmail_config, OutgoingCredentialsMixin.sendmail_config)
 
     def test_falls_back_to_frappe_config_when_flag_is_off(self):
         cls = self._extend(EmailAccount)

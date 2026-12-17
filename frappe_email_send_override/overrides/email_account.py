@@ -2,7 +2,7 @@ import frappe
 from frappe.utils import cint
 
 
-class EmailAccountOverride:
+class OutgoingCredentialsMixin:
     """Mixin for Email Account, registered through `extend_doctype_class`.
 
     It used to be an `override_doctype_class`. Frappe uses only one override class per
