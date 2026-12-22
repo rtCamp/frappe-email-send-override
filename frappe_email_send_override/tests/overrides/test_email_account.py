@@ -4,7 +4,11 @@ import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests import IntegrationTestCase
 
-from frappe_email_send_override.overrides.email_account import EmailAccountOverride
+from frappe_email_send_override.overrides.email_account import OutgoingCredentialsMixin
+
+
+class EmailAccountOverride(OutgoingCredentialsMixin, EmailAccount):
+    pass
 
 
 def _build_account(**overrides):
