@@ -1,9 +1,8 @@
 import frappe
-from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.utils import cint
 
 
-class EmailAccountOverride(EmailAccount):
+class OutgoingCredentialsMixin:
     def sendmail_config(self):
         if (
             not hasattr(self, "custom_use_separate_credential_for_outgoing")
