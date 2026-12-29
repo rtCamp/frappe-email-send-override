@@ -120,9 +120,7 @@ after_migrate = "frappe_email_send_override.setup.install"
 # ---------------
 # Override standard doctype classes
 
-override_doctype_class = {  # nosemgrep
-    "Email Account": "frappe_email_send_override.overrides.email_account.EmailAccountOverride"
-}
+extend_doctype_class = {"Email Account": "frappe_email_send_override.overrides.email_account.OutgoingCredentialsMixin"}
 
 # Fixtures
 # ----------
